@@ -10,6 +10,7 @@ import com.music.innertube.pages.HistoryPage
 import dev.meowlabs.blossomtune.constants.HideVideoSongsKey
 import dev.meowlabs.blossomtune.constants.HistorySource
 import dev.meowlabs.blossomtune.db.MusicDatabase
+import dev.meowlabs.blossomtune.db.entities.EventWithSong
 import dev.meowlabs.blossomtune.utils.dataStore
 import dev.meowlabs.blossomtune.utils.reportException
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -47,16 +48,8 @@ constructor(
                 // all of it, not just the newest plays: the search, the totals and play all cover the whole history
                 database
                     .events()
-                    .map { events ->
-                        events
-                            .filter { !hideVideoSongs || !it.song.song.isVideo }
-                            // one group per day, newest first, each headed by its own date
-                            .groupBy { it.event.timestamp.toLocalDate() }
-                            .toSortedMap(compareByDescending { it })
-                            .mapValues { entry ->
-                                entry.value.distinctBy { it.song.id }
-                            }
-                    }
+                    // one group per day, newest first, each headed by its own date
+                    .map { events -> events.visibleHistory(hideVideoSongs) }
             // null until the first read, so a page can tell loading from never played
             }.flowOn(Dispatchers.Default).stateIn<Map<LocalDate, List<dev.meowlabs.blossomtune.db.entities.EventWithSong>>?>(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -74,3 +67,17 @@ constructor(
         }
     }
 }
+
+/**
+ * Plays grouped by day, newest first, one row per song per day. A play
+ * whose song is gone is dropped, not crashed on: Room throws for a
+ * non-null relation with no matching row, and Home collects recent plays
+ * at launch, so one orphan play used to crash the launch.
+ */
+internal fun List<EventWithSong>.visibleHistory(
+    hideVideoSongs: Boolean,
+): Map<LocalDate, List<EventWithSong>> =
+    filter { play -> play.song?.let { !hideVideoSongs || !it.song.isVideo } ?: false }
+        .groupBy { it.event.timestamp.toLocalDate() }
+        .toSortedMap(compareByDescending { it })
+        .mapValues { entry -> entry.value.distinctBy { it.song?.id } }

@@ -36,6 +36,7 @@ import dev.meowlabs.blossomtune.constants.SongSortType
 import dev.meowlabs.blossomtune.db.MusicDatabase
 import dev.meowlabs.blossomtune.db.entities.LocalItem
 import dev.meowlabs.blossomtune.db.entities.Song
+import dev.meowlabs.blossomtune.db.entities.songs
 import dev.meowlabs.blossomtune.importer.ImportSource
 import dev.meowlabs.blossomtune.link.PhoneFiles
 import dev.meowlabs.blossomtune.playback.CachedSongs
@@ -170,7 +171,7 @@ internal class TvSongsViewModel @Inject constructor(
             database.localSongs(SongSortType.CREATE_DATE, true),
             PhoneFiles.files,
         ) { downloaded, local, files -> (downloaded + local).distinctBy { it.id }.filter { it.id in files } }
-        TvSongsKind.History -> database.events().map { events -> events.map { it.song }.distinctBy { it.id } }
+        TvSongsKind.History -> database.events().map { events -> events.songs().distinctBy { it.id } }
         TvSongsKind.Imported -> database.importedSongsByNameAsc(importSource?.key.orEmpty())
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
