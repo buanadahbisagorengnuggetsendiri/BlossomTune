@@ -101,10 +101,10 @@ fun WrapperSlideBento(
     summary: WrapperSummary,
     covers: WrapperCovers,
     modifier: Modifier = Modifier,
-    // on screen the page scrolls when the bento is taller than it: a
-    // scrollable Column disregards weights, so every tile sizes to its
-    // content and nothing clips. The export keeps the weighted fill in
-    // its fixed 360x640 dp frame, where the content already fits.
+    // on screen the page is short: tiles size to their content (see
+    // bentoWeight) and the Column scrolls when the bento is taller than
+    // the page. The export keeps the weighted fill in its fixed 360x640
+    // dp frame, where the content already fits.
     scrollable: Boolean = false,
 ) {
     val palette = slide.palette
@@ -116,14 +116,25 @@ fun WrapperSlideBento(
             .padding(20.dp),
     ) {
         when (slide) {
-            WrapperSlide.Minutes -> MinutesBento(summary, palette)
-            WrapperSlide.TopSongs -> TopSongsBento(summary, covers, palette)
-            WrapperSlide.TopArtists -> TopArtistsBento(summary, covers, palette)
-            WrapperSlide.Genre -> GenreBento(summary, palette)
-            WrapperSlide.Closing -> ClosingBento(summary, palette)
+            WrapperSlide.Minutes -> MinutesBento(summary, palette, scrollable)
+            WrapperSlide.TopSongs -> TopSongsBento(summary, covers, palette, scrollable)
+            WrapperSlide.TopArtists -> TopArtistsBento(summary, covers, palette, scrollable)
+            WrapperSlide.Genre -> GenreBento(summary, palette, scrollable)
+            WrapperSlide.Closing -> ClosingBento(summary, palette, scrollable)
         }
     }
 }
+
+/**
+ * A tile's share of the Column height. On screen the page is short and the
+ * Column scrolls, so a tile must size to its content: measured, a scrollable
+ * Column does NOT disregard weights here (the same hero tile is ~330 dp in
+ * the 640 dp export frame and ~175 dp on the 370 dp page), so a weight caps
+ * the tile below its content and clips the last rows. In the export frame
+ * the tiles keep their weights, so the card still fills the 9:16 frame.
+ */
+private fun ColumnScope.bentoWeight(weight: Float, scrollable: Boolean): Modifier =
+    if (scrollable) Modifier else Modifier.weight(weight)
 
 @Composable
 private fun BentoEyebrow(text: String, palette: WrapperSlidePalette) {
@@ -206,12 +217,12 @@ private fun CoverArt(
 private fun ColumnScope.MinutesBento(
     summary: WrapperSummary,
     palette: WrapperSlidePalette,
+    scrollable: Boolean,
 ) {
     BentoEyebrow(stringResource(R.string.bw_your_year_in_music, summary.year), palette)
     Spacer(Modifier.height(12.dp))
     Column(
-        modifier = Modifier
-            .weight(1.3f)
+        modifier = bentoWeight(1.3f, scrollable)
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(palette.tile)
@@ -259,8 +270,7 @@ private fun ColumnScope.MinutesBento(
     }
     Spacer(Modifier.height(12.dp))
     Row(
-        modifier = Modifier
-            .weight(0.9f)
+        modifier = bentoWeight(0.9f, scrollable)
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -290,14 +300,14 @@ private fun ColumnScope.TopSongsBento(
     summary: WrapperSummary,
     covers: WrapperCovers,
     palette: WrapperSlidePalette,
+    scrollable: Boolean,
 ) {
     BentoEyebrow(stringResource(R.string.bw_top_songs), palette)
     Spacer(Modifier.height(12.dp))
     val top = summary.topSong
     if (top != null) {
         Row(
-            modifier = Modifier
-                .weight(1.3f)
+            modifier = bentoWeight(1.3f, scrollable)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(palette.tile)
@@ -340,8 +350,7 @@ private fun ColumnScope.TopSongsBento(
     if (summary.topSongs.size > 1) {
         Spacer(Modifier.height(12.dp))
         Column(
-            modifier = Modifier
-                .weight(1f)
+            modifier = bentoWeight(1f, scrollable)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(palette.tile)
@@ -391,14 +400,14 @@ private fun ColumnScope.TopArtistsBento(
     summary: WrapperSummary,
     covers: WrapperCovers,
     palette: WrapperSlidePalette,
+    scrollable: Boolean,
 ) {
     BentoEyebrow(stringResource(R.string.bw_top_artists), palette)
     Spacer(Modifier.height(12.dp))
     val top = summary.topArtist
     if (top != null) {
         Row(
-            modifier = Modifier
-                .weight(1.3f)
+            modifier = bentoWeight(1.3f, scrollable)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(palette.tile)
@@ -439,8 +448,7 @@ private fun ColumnScope.TopArtistsBento(
     if (summary.topArtists.size > 1) {
         Spacer(Modifier.height(12.dp))
         Column(
-            modifier = Modifier
-                .weight(1f)
+            modifier = bentoWeight(1f, scrollable)
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(22.dp))
                 .background(palette.tile)
@@ -486,14 +494,13 @@ private fun ColumnScope.TopArtistsBento(
 }
 
 @Composable
-private fun ColumnScope.GenreBento(summary: WrapperSummary, palette: WrapperSlidePalette) {
+private fun ColumnScope.GenreBento(summary: WrapperSummary, palette: WrapperSlidePalette, scrollable: Boolean) {
     val genre = summary.topGenre ?: return
     BentoEyebrow(stringResource(R.string.bw_top_genre), palette)
     Spacer(Modifier.height(12.dp))
     val sharePct = (genre.fraction * 100f).roundToInt()
     Column(
-        modifier = Modifier
-            .weight(1.3f)
+        modifier = bentoWeight(1.3f, scrollable)
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(palette.tile)
@@ -534,8 +541,7 @@ private fun ColumnScope.GenreBento(summary: WrapperSummary, palette: WrapperSlid
     }
     Spacer(Modifier.height(12.dp))
     Row(
-        modifier = Modifier
-            .weight(0.9f)
+        modifier = bentoWeight(0.9f, scrollable)
             .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -595,12 +601,11 @@ private fun ColumnScope.GenreBento(summary: WrapperSummary, palette: WrapperSlid
 }
 
 @Composable
-private fun ColumnScope.ClosingBento(summary: WrapperSummary, palette: WrapperSlidePalette) {
+private fun ColumnScope.ClosingBento(summary: WrapperSummary, palette: WrapperSlidePalette, scrollable: Boolean) {
     BentoEyebrow(stringResource(R.string.bw_year_title, summary.year), palette)
     Spacer(Modifier.height(12.dp))
     Column(
-        modifier = Modifier
-            .weight(1.5f)
+        modifier = bentoWeight(1.5f, scrollable)
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(palette.tile)
@@ -661,8 +666,7 @@ private fun ColumnScope.ClosingBento(summary: WrapperSummary, palette: WrapperSl
     }
     Spacer(Modifier.height(12.dp))
     Row(
-        modifier = Modifier
-            .weight(0.6f)
+        modifier = bentoWeight(0.6f, scrollable)
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
             .background(palette.tile)

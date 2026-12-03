@@ -294,31 +294,27 @@ private fun WrapperStoryContent(summary: WrapperSummary, onClose: () -> Unit) {
                         slide = slides[page],
                         summary = summary,
                         covers = covers,
-                        modifier = Modifier.fillMaxSize(),
+                        // tap zones live on the page, inside the pager's hit
+                        // chain. The overlay Box that used to sit above the
+                        // pager was the only composable hit, so the pager
+                        // never saw a drag and every lift read as a tap at
+                        // the lift point. Here the pager and the vertical
+                        // scroll are in the same chain, so their consumption
+                        // cancels this wait and a drag is never a tap.
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .pointerInput(Unit) {
+                                awaitEachGesture {
+                                    awaitFirstDown(requireUnconsumed = false)
+                                    val up = waitForUpOrCancellation()
+                                    if (up != null) {
+                                        if (up.position.x < size.width * 0.3f) retreat() else advance()
+                                    }
+                                }
+                            },
                         scrollable = true,
                     )
                 }
-                // tap zones without killing the swipe: detectTapGestures
-                // consumes the down (TapGestureDetector.processTapGesture
-                // does awaitFirstDown() then down.consume()), so the pager
-                // below never saw a drag start. This waits for the up
-                // instead and consumes nothing; waitForUpOrCancellation
-                // returns null once another detector (the pager, a vertical
-                // scroll) consumes the gesture, so a drag is never mistaken
-                // for a tap.
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false)
-                                val up = waitForUpOrCancellation()
-                                if (up != null) {
-                                    if (up.position.x < size.width * 0.3f) retreat() else advance()
-                                }
-                            }
-                        },
-                )
             }
             // this slide's actions
             Column(
