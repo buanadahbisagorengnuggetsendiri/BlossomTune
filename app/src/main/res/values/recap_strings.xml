@@ -163,4 +163,34 @@
     <string name="rc_story_tap_finish">TAP TO FINISH</string>
 
     <!-- Recap ID card back -->
+
+    <!-- Blossom Wrapper -->
+    <string name="bw_back">Back</string>
+    <string name="bw_title">Blossom Wrapper</string>
+    <string name="bw_year_title">Blossom Wrapper %1$d</string>
+    <string name="bw_entry_hint">Your year in music, ready to share</string>
+    <string name="bw_minutes_sub">%1$d plays \u00b7 %2$d songs</string>
+    <string name="bw_year_progress">%1$d%% through %2$d</string>
+    <string name="bw_top_songs">Top songs</string>
+    <string name="bw_top_artists">Top artists</string>
+    <string name="bw_top_genre">Top genre</string>
+    <string name="bw_plays_count">%1$d plays</string>
+    <string name="bw_genre_share">%1$d%% of your listening</string>
+    <string name="bw_share">Share</string>
+    <string name="bw_save_gallery">Save to gallery</string>
+    <string name="bw_saved_gallery">Saved to Pictures/BlossomTune</string>
+    <string name="bw_share_failed">Couldn\'t export the card</string>
+    <string name="bw_exporting">Preparing your card\u2026</string>
+    <string name="bw_empty_title">Not enough plays yet</string>
+    <string name="bw_empty_hint">Play %1$d more different songs in %2$d to unlock your Blossom Wrapper.</string>
+    <string name="bw_empty_progress">%1$d of %2$d songs</string>
+    <string name="bw_open_wrapper">Blossom Wrapper %1$d  &gt;</string>
+    <string name="bw_share_chooser">Share your Blossom Wrapper</string>
+    <string name="bw_caption">My Blossom Wrapper %1$d: %2$d minutes of music. Top song: %3$s.</string>
+    <string name="bw_card_minutes">minutes listened</string>
+    <string name="bw_card_counts">%1$d plays \u00b7 %2$d songs \u00b7 %3$d artists</string>
+    <string name="bw_card_top_song">Top song</string>
+    <string name="bw_card_top_artist">Top artist</string>
+    <string name="bw_card_top_genre">Top genre</string>
+    <string name="bw_card_footer">BlossomTune</string>
 </resources>

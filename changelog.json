@@ -1,5 +1,20 @@
 [
   {
+    "versionName": "0.6.8",
+    "publishedAt": "2026-12-04",
+    "summary": "Blossom Wrapper: ringkasan tahunmu (menit didengar, lagu dan artis teratas, genre) plus kartu 9:16 yang bisa dibagikan ke Instagram Story.",
+    "sections": [
+      {
+        "title": "Blossom Wrapper",
+        "items": [
+          "Layar baru Blossom Wrapper 2026 di Profil: menit didengar tahun ini, 5 lagu teratas, 5 artis teratas, dan genre teratas, semuanya dihitung dari riwayat putar lokal.",
+          "Kartu shareable 9:16 (1080x1920) dengan lagu #1, menit didengar, dan artis teratas; dibagikan lewat share sheet Android atau disimpan ke Galeri.",
+          "Kalau tahun ini belum ada 10 lagu berbeda, layar menampilkan pesan jujur berapa lagu lagi yang dibutuhkan, bukan angka nol."
+        ]
+      }
+    ]
+  },
+  {
     "versionName": "0.6.7",
     "publishedAt": "2026-11-26",
     "summary": "Ikon kartu menu lagu, teks layar Penyimpanan, judul seksi Modul, dan tombol mini player kini terbaca di kedua mode.",

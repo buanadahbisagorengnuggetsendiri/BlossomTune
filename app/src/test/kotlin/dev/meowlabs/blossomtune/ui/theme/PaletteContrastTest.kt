@@ -480,5 +480,27 @@ class PaletteContrastTest {
             "artis mini player di atas bar gelap",
         )
     }
+    /**
+     * 0.6.8: kartu share Blossom Wrapper memakai palet tetap Deep Rose, tidak
+     * mengikuti mode sistem. Petal dan putih harus lolos AA, Blossom hanya
+     * dipakai untuk angka menit raksasa (teks besar, ambang 3:1).
+     */
+    @Test
+    fun wrapperShareCard_isReadable() {
+        val deepRose = BlossomColors.DeepRose
+        assertReadable(BlossomColors.Petal, deepRose, "teks petal di kartu wrapper")
+        assertReadable(Color.White, deepRose, "teks putih di kartu wrapper")
+        assertReadable(
+            blendOver(BlossomColors.Petal.copy(alpha = 0.85f), deepRose),
+            deepRose,
+            "teks petal 0.85 di kartu wrapper",
+        )
+        assertLargeTextReadable(
+            BlossomColors.Blossom,
+            deepRose,
+            "angka menit raksasa di kartu wrapper",
+        )
+    }
+
 }
 
