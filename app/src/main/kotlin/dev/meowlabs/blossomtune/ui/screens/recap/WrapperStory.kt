@@ -24,7 +24,9 @@ import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -293,14 +295,27 @@ private fun WrapperStoryContent(summary: WrapperSummary, onClose: () -> Unit) {
                         summary = summary,
                         covers = covers,
                         modifier = Modifier.fillMaxSize(),
+                        scrollable = true,
                     )
                 }
+                // tap zones without killing the swipe: detectTapGestures
+                // consumes the down (TapGestureDetector.processTapGesture
+                // does awaitFirstDown() then down.consume()), so the pager
+                // below never saw a drag start. This waits for the up
+                // instead and consumes nothing; waitForUpOrCancellation
+                // returns null once another detector (the pager, a vertical
+                // scroll) consumes the gesture, so a drag is never mistaken
+                // for a tap.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .pointerInput(Unit) {
-                            detectTapGestures { offset ->
-                                if (offset.x < size.width * 0.3f) retreat() else advance()
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                val up = waitForUpOrCancellation()
+                                if (up != null) {
+                                    if (up.position.x < size.width * 0.3f) retreat() else advance()
+                                }
                             }
                         },
                 )

@@ -29,8 +29,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -99,11 +101,18 @@ fun WrapperSlideBento(
     summary: WrapperSummary,
     covers: WrapperCovers,
     modifier: Modifier = Modifier,
+    // on screen the page scrolls when the bento is taller than it: a
+    // scrollable Column disregards weights, so every tile sizes to its
+    // content and nothing clips. The export keeps the weighted fill in
+    // its fixed 360x640 dp frame, where the content already fits.
+    scrollable: Boolean = false,
 ) {
     val palette = slide.palette
+    val scrollState = rememberScrollState()
     Column(
         modifier = modifier
             .background(palette.background)
+            .then(if (scrollable) Modifier.verticalScroll(scrollState) else Modifier)
             .padding(20.dp),
     ) {
         when (slide) {
