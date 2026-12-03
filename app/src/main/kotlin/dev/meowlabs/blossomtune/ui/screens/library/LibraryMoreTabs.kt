@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import dev.meowlabs.blossomtune.R
 import dev.meowlabs.blossomtune.db.entities.EventWithSong
+import dev.meowlabs.blossomtune.db.entities.songs
 import dev.meowlabs.blossomtune.extensions.toMediaItem
 import dev.meowlabs.blossomtune.models.MediaMetadata
 import dev.meowlabs.blossomtune.playback.PlayerConnection
@@ -55,7 +56,7 @@ fun LazyListScope.libraryHistoryTab(
     }
     val days = events.entries.take(HistoryDays).map { (day, plays) -> day to plays.take(HistoryPerDay) }
     // a tap plays what this tab shows, from that song on, like History does with all of it
-    val shown = days.flatMap { (_, plays) -> plays.map { it.song } }
+    val shown = days.flatMap { (_, plays) -> plays.songs() }
     item(key = "history_all") {
         LibraryWideCard(
             title = stringResource(R.string.lib_history_all),
@@ -73,7 +74,7 @@ fun LazyListScope.libraryHistoryTab(
             Spacer(Modifier.height(6.dp))
         }
         items(plays, key = { "history_${it.event.id}" }, contentType = { "historyRow" }) { play ->
-            val song = play.song
+            val song = play.song ?: return@items
             val active = song.id == nowPlaying?.value?.id
             LibraryListRow(
                 title = song.song.title,

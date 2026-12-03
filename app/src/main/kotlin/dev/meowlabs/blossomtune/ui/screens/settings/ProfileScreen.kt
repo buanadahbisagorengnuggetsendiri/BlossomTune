@@ -164,6 +164,7 @@ import dev.meowlabs.blossomtune.ui.screens.recap.ScratchState
 import dev.meowlabs.blossomtune.ui.screens.recap.StoryDark
 import dev.meowlabs.blossomtune.ui.screens.recap.StoryDots
 import dev.meowlabs.blossomtune.ui.screens.recap.StoryTextDark
+import dev.meowlabs.blossomtune.ui.screens.recap.WrapperEntryCard
 import dev.meowlabs.blossomtune.ui.screens.recap.easeOutCubic
 import dev.meowlabs.blossomtune.ui.screens.recap.giantText
 import dev.meowlabs.blossomtune.ui.screens.recap.go
@@ -797,6 +798,8 @@ fun ProfileScreen(navController: NavController) {
                         }
                         Spacer(Modifier.height(24.dp))
                         ListeningTimeCard(totalListeningMs, onViewStats = { navController.navigate("stats") })
+                        Spacer(Modifier.height(16.dp))
+                        WrapperEntryCard(onClick = { navController.navigate("wrapper") })
                         Spacer(Modifier.height(16.dp))
                         val openDevSpace: (Int) -> Unit = { personIndex ->
                             zoomOutState.dismissAll()

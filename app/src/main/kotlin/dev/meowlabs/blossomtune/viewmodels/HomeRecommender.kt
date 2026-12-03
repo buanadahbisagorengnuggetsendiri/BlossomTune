@@ -100,10 +100,11 @@ class HomeRecommender(
         val scores = HashMap<String, Double>()
         val songs = HashMap<String, Song>()
         events.forEach { event ->
+            val song = event.song ?: return@forEach
             val ageDays = ChronoUnit.MINUTES.between(event.event.timestamp, now) / 1440.0
             if (ageDays > 90) return@forEach
-            scores.merge(event.song.id, exp(-ageDays / 14.0), Double::plus)
-            songs[event.song.id] = event.song
+            scores.merge(song.id, exp(-ageDays / 14.0), Double::plus)
+            songs[song.id] = song
         }
         // a like says more than a play; the newest likes count
         liked.takeLast(50).forEach { song ->

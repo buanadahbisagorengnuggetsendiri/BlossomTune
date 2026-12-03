@@ -30,6 +30,7 @@ import dev.meowlabs.blossomtune.LocalPlayerAwareWindowInsets
 import dev.meowlabs.blossomtune.LocalPlayerConnection
 import dev.meowlabs.blossomtune.R
 import dev.meowlabs.blossomtune.db.entities.Song
+import dev.meowlabs.blossomtune.db.entities.songs
 import dev.meowlabs.blossomtune.extensions.toMediaItem
 import dev.meowlabs.blossomtune.playback.queues.ListQueue
 import dev.meowlabs.blossomtune.ui.component.LocalMenuState
@@ -81,7 +82,7 @@ fun HistoryScreen(
     val revealSeen = rememberRevealSeenState()
 
     // the whole history in the order it's shown, which is what a tap plays from
-    val allSongs = remember(eventsMap) { eventsMap.values.flatten().map { it.song } }
+    val allSongs = remember(eventsMap) { eventsMap.values.flatten().songs() }
     val totalSeconds = remember(allSongs) { allSongs.sumOf { it.song.duration } }
     val groups = remember(eventsMap, query.text) {
         val q = query.text.trim()
@@ -90,8 +91,10 @@ fun HistoryScreen(
         } else {
             eventsMap.mapValues { (_, events) ->
                 events.filter { event ->
-                    event.song.song.title.contains(q, ignoreCase = true) ||
-                        event.song.artists.any { it.name.contains(q, ignoreCase = true) }
+                    event.song?.let {
+                        it.song.title.contains(q, ignoreCase = true) ||
+                            it.artists.any { artist -> artist.name.contains(q, ignoreCase = true) }
+                    } == true
                 }
             }.filterValues { it.isNotEmpty() }.toList()
         }
@@ -136,7 +139,7 @@ fun HistoryScreen(
             }
 
             items(items = events, key = { it.event.id }, contentType = { "track" }) { eventWithSong ->
-                val song = eventWithSong.song
+                val song = eventWithSong.song ?: return@items
                 SongSwipeBox(
                     modifier = Modifier.animateItem(),
                     library = { librarySwipeAction(song.song) },

@@ -272,6 +272,25 @@ fun StatsScreen(navController: NavController) {
                     }
                 }
 
+                if (kind == StatsRange.Kind.Year) {
+                    item(key = "wrapper") {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .padding(start = PagePadding, top = 4.dp, bottom = 14.dp)
+                                .clip(CircleShape)
+                                .background(ChipBg)
+                                .clickable { navController.navigate("wrapper") }
+                                .padding(start = 14.dp, end = 10.dp, top = 7.dp, bottom = 7.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.bw_open_wrapper, year),
+                                style = statsText(13f, FontWeight.SemiBold, tracking = 0f),
+                            )
+                        }
+                    }
+                }
+
                 val s = stats
                 if (s == null) {
                     item(key = "loading") { Spacer(Modifier.height(400.dp)) }

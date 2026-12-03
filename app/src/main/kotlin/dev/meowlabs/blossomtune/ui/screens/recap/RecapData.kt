@@ -203,7 +203,7 @@ internal object RecapRepository {
         db.firstEventTimestamp()?.let { storedMillisToDateTime(it).toLocalDate() }
     }
 
-    private fun aggregate(
+    internal fun aggregate(
         range: StatsRange,
         events: List<RecapEventRow>,
         songs: Map<String, Song>,

@@ -394,6 +394,10 @@ fun NavGraphBuilder.navigationBuilder(
         dev.meowlabs.blossomtune.ui.screens.recap.StatsScreen(navController = navController)
     }
 
+    composable("wrapper") {
+        dev.meowlabs.blossomtune.ui.screens.recap.WrapperScreen(navController = navController)
+    }
+
     composable("cipher_settings") {
         dev.meowlabs.blossomtune.ui.screens.settings.CipherSettingsScreen(navController = navController)
     }

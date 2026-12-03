@@ -42,6 +42,7 @@ import dev.meowlabs.blossomtune.db.entities.Playlist
 import dev.meowlabs.blossomtune.db.entities.Song
 import dev.meowlabs.blossomtune.models.toMediaMetadata
 import dev.meowlabs.blossomtune.db.entities.SpeedDialItem
+import dev.meowlabs.blossomtune.db.entities.songs
 import dev.meowlabs.blossomtune.extensions.filterVideoSongs
 import dev.meowlabs.blossomtune.extensions.toEnum
 import dev.meowlabs.blossomtune.models.ArtistGroup
@@ -336,7 +337,7 @@ class HomeViewModel @Inject constructor(
         val hideExplicit = context.dataStore.get(HideExplicitKey, false)
 
         // read bounded recent/top plays plus bare song ids instead of loading every joined event row into ram
-        val recent = database.recentEvents(100).first().map { it.song }.distinctBy { it.id }
+        val recent = database.recentEvents(100).first().songs().distinctBy { it.id }
         val mostPlayed = database.mostPlayedSongs(0L, limit = 20).first()
         val likedSongs = database.likedSongsByCreateDateAsc().first()
         if (recent.isEmpty() && likedSongs.isEmpty()) return
@@ -552,7 +553,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun loadRecentHistory() {
-        recentHistorySongs.value = database.recentEvents(15).first().map { it.song }.distinctBy { it.id }
+        recentHistorySongs.value = database.recentEvents(15).first().songs().distinctBy { it.id }
     }
 
     private suspend fun loadAllTimeHits() {
