@@ -194,6 +194,89 @@ private fun CoverArt(
 }
 
 @Composable
+private fun ColumnScope.MinutesBento(
+    summary: WrapperSummary,
+    palette: WrapperSlidePalette,
+) {
+    BentoEyebrow(stringResource(R.string.bw_your_year_in_music, summary.year), palette)
+    Spacer(Modifier.height(12.dp))
+    Column(
+        modifier = Modifier
+            .weight(1.3f)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(palette.tile)
+            .padding(20.dp),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = formatGrouped(summary.totalMinutes),
+            color = palette.tileInk,
+            fontSize = 64.sp,
+            fontWeight = FontWeight.ExtraBold,
+            lineHeight = 64.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = stringResource(R.string.bw_card_minutes).uppercase(),
+            color = palette.tileSubInk,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp,
+        )
+        Spacer(Modifier.height(16.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(palette.tileInk.copy(alpha = 0.25f)),
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth((summary.yearProgressPercent / 100f).coerceIn(0f, 1f))
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(palette.accent),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.bw_year_progress, summary.yearProgressPercent, summary.year),
+            color = palette.tileSubInk,
+            fontSize = 13.sp,
+        )
+    }
+    Spacer(Modifier.height(12.dp))
+    Row(
+        modifier = Modifier
+            .weight(0.9f)
+            .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        StatTile(
+            value = formatGrouped(summary.plays.toLong()),
+            label = stringResource(R.string.bw_bento_plays),
+            palette = palette,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        StatTile(
+            value = formatGrouped(summary.songCount.toLong()),
+            label = stringResource(R.string.bw_bento_songs),
+            palette = palette,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+        StatTile(
+            value = formatGrouped(summary.artistCount.toLong()),
+            label = stringResource(R.string.bw_bento_artists),
+            palette = palette,
+            modifier = Modifier.weight(1f).fillMaxHeight(),
+        )
+    }
+}
+
+@Composable
 private fun ColumnScope.TopSongsBento(
     summary: WrapperSummary,
     covers: WrapperCovers,

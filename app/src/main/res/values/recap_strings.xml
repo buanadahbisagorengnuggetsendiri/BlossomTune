@@ -199,4 +199,5 @@
     <string name="bw_bento_artists">ARTISTS</string>
     <string name="bw_bento_time">TIME IN GENRE</string>
     <string name="bw_bento_thanks">Thanks for listening</string>
+    <string name="bw_your_year_in_music">Your %1$d in music</string>
 </resources>
