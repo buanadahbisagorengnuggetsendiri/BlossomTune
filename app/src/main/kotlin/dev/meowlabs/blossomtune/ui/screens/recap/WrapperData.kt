@@ -31,6 +31,8 @@ data class WrapperSummary(
     val topArtists: List<RecapArtist>,
     /** The genre the year's listening leans on most; null when iTunes could name none. */
     val topGenre: GenreShare?,
+    /** Up to three biggest genres, for the genre slide's small tiles; empty when none could be named. */
+    val topGenres: List<GenreShare>,
     val yearProgressPercent: Int,
     val unlocked: Boolean,
     /** How many more different songs the year needs before it unlocks. */
@@ -60,6 +62,7 @@ fun buildWrapperSummary(
         topSongs = stats.topSongs.take(5),
         topArtists = stats.topArtists.take(5),
         topGenre = genres?.firstOrNull(),
+        topGenres = genres?.take(3) ?: emptyList(),
         yearProgressPercent = yearProgressPercent(today),
         unlocked = unlocked,
         songsNeeded = (WrapperMinSongs - stats.songCount).coerceAtLeast(0),

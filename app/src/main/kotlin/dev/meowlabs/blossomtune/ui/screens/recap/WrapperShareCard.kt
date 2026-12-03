@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -275,49 +276,6 @@ internal fun WrapperShareCard(
     }
 }
 
-/** Render the card to a 1080x1920 PNG in the cache dir, ready to share. Null when it fails. */
-internal suspend fun exportWrapperCard(
-    context: Context,
-    host: ViewGroup,
-    summary: WrapperSummary,
-): File? = withContext(Dispatchers.Main) {
-    val cover = withContext(Dispatchers.IO) {
-        val url = summary.topSong?.thumbnailUrl ?: return@withContext null
-        runCatching {
-            val request = ImageRequest.Builder(context)
-                .data(url)
-                .size(WrapperExportWidthPx / 2)
-                .allowHardware(false)
-                .build()
-            context.imageLoader.execute(request).image?.toBitmap()
-        }.getOrNull()
-    }
-    val file = File(File(context.cacheDir, "wrapper_share"), "blossom-wrapper-${summary.year}.png")
-    val frames = OffscreenFrames(host, WrapperExportWidthPx, WrapperExportHeightPx) {
-        CompositionLocalProvider(LocalDensity provides Density(3f, fontScale = 1f)) {
-            WrapperShareCard(summary = summary, coverArt = cover)
-        }
-    }
-    try {
-        frames.warmUp(WrapperWarmUpFrames)
-        val frame = frames.capture()
-        val bitmap = Bitmap.createBitmap(frame.bitmap, 0, 0, frame.width, frame.height)
-        withContext(Dispatchers.IO) {
-            file.parentFile?.mkdirs()
-            FileOutputStream(file).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
-            }
-            if (frame.bitmap !== bitmap) frame.bitmap.recycle()
-            bitmap.recycle()
-        }
-        file
-    } catch (_: Exception) {
-        null
-    } finally {
-        frames.release()
-    }
-}
-
 /** Open the Android share sheet for the exported card. */
 internal fun shareWrapperCard(context: Context, file: File, summary: WrapperSummary) {
     val uri = FileProvider.getUriForFile(context, "${context.packageName}.FileProvider", file)
@@ -360,3 +318,69 @@ internal suspend fun saveWrapperCardToGallery(context: Context, file: File): Boo
             } != null
         }.getOrDefault(false)
     }
+
+/** The slide's share card: the same bento the story page shows, in a 360x640 dp frame. */
+@Composable
+internal fun WrapperSlideCard(
+    slide: WrapperSlide,
+    summary: WrapperSummary,
+    covers: WrapperCovers,
+) {
+    Box(
+        modifier = Modifier.size(WrapperCardWidthDp.dp, WrapperCardHeightDp.dp),
+    ) {
+        WrapperSlideBento(
+            slide = slide,
+            summary = summary,
+            covers = covers,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+/**
+ * Render one slide's card to a 1080x1920 PNG in the cache dir, ready to
+ * share. Null when it fails. The closing slide's card is the summary card
+ * from round one, same file name as before.
+ */
+internal suspend fun exportWrapperSlideCard(
+    context: Context,
+    host: ViewGroup,
+    summary: WrapperSummary,
+    slide: WrapperSlide,
+): File? = withContext(Dispatchers.Main) {
+    val covers = withContext(Dispatchers.IO) { fetchWrapperCovers(context, summary, slide) }
+    val name = if (slide == WrapperSlide.Closing) {
+        "blossom-wrapper-${summary.year}.png"
+    } else {
+        "blossom-wrapper-${summary.year}-${slide.key}.png"
+    }
+    val file = File(File(context.cacheDir, "wrapper_share"), name)
+    val frames = OffscreenFrames(host, WrapperExportWidthPx, WrapperExportHeightPx) {
+        CompositionLocalProvider(LocalDensity provides Density(3f, fontScale = 1f)) {
+            if (slide == WrapperSlide.Closing) {
+                WrapperShareCard(summary = summary, coverArt = covers.songCover)
+            } else {
+                WrapperSlideCard(slide = slide, summary = summary, covers = covers)
+            }
+        }
+    }
+    try {
+        frames.warmUp(WrapperWarmUpFrames)
+        val frame = frames.capture()
+        val bitmap = Bitmap.createBitmap(frame.bitmap, 0, 0, frame.width, frame.height)
+        withContext(Dispatchers.IO) {
+            file.parentFile?.mkdirs()
+            FileOutputStream(file).use { out ->
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+            }
+            if (frame.bitmap !== bitmap) frame.bitmap.recycle()
+            bitmap.recycle()
+        }
+        file
+    } catch (_: Exception) {
+        null
+    } finally {
+        frames.release()
+    }
+}

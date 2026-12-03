@@ -193,4 +193,10 @@
     <string name="bw_card_top_artist">Top artist</string>
     <string name="bw_card_top_genre">Top genre</string>
     <string name="bw_card_footer">BlossomTune</string>
+    <string name="bw_story_close">Close</string>
+    <string name="bw_bento_plays">PLAYS</string>
+    <string name="bw_bento_songs">SONGS</string>
+    <string name="bw_bento_artists">ARTISTS</string>
+    <string name="bw_bento_time">TIME IN GENRE</string>
+    <string name="bw_bento_thanks">Thanks for listening</string>
 </resources>

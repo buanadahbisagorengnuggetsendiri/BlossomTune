@@ -11,6 +11,9 @@ import dev.meowlabs.blossomtune.ui.screens.recap.RecapRepository
 import dev.meowlabs.blossomtune.ui.screens.recap.RecapSong
 import dev.meowlabs.blossomtune.ui.screens.recap.StatsRange
 import dev.meowlabs.blossomtune.ui.screens.recap.buildWrapperSummary
+import dev.meowlabs.blossomtune.ui.screens.recap.WrapperSlide
+import dev.meowlabs.blossomtune.ui.screens.recap.WrapperSummary
+import dev.meowlabs.blossomtune.ui.screens.recap.buildWrapperSlides
 import dev.meowlabs.blossomtune.ui.screens.recap.formatGrouped
 import dev.meowlabs.blossomtune.ui.screens.recap.formatHoursMinutes
 import dev.meowlabs.blossomtune.ui.screens.recap.yearProgressPercent
@@ -225,4 +228,111 @@ class WrapperAggregationTest {
         assertEquals("12h 05m", formatHoursMinutes(12 * 3_600_000L + 5 * 60_000L))
         assertEquals("0h 00m", formatHoursMinutes(0L))
     }
+
+    private fun songList(n: Int): List<RecapSong> = (1..n).map { i ->
+        RecapSong(
+            id = "s$i",
+            title = "Lagu $i",
+            artistName = "A",
+            artistThumbnailUrl = null,
+            thumbnailUrl = null,
+            playTimeMs = 1000L * i,
+            plays = i,
+        )
+    }
+
+    private fun artistList(n: Int): List<RecapArtist> = (1..n).map { i ->
+        RecapArtist(
+            id = "a$i",
+            name = "Artis $i",
+            thumbnailUrl = null,
+            playTimeMs = 1000L * i,
+            plays = i,
+            topSong = null,
+        )
+    }
+
+    private fun summaryWith(
+        songs: List<RecapSong> = songList(5),
+        artists: List<RecapArtist> = artistList(5),
+        genres: List<GenreShare>? = listOf(
+            GenreShare("Pop", 0.4f, 24_000L),
+            GenreShare("Rock", 0.3f, 18_000L),
+            GenreShare("Jazz", 0.2f, 12_000L),
+            GenreShare("Folk", 0.1f, 6_000L),
+        ),
+    ): WrapperSummary = buildWrapperSummary(
+        statsFor(2026, songs, artists, 60_000L, 10, 10, 5),
+        genres,
+        today,
+    )
+
+    @Test
+    fun wrapperSlides_fullData_hasFiveInOrder() {
+        assertEquals(
+            listOf(
+                WrapperSlide.Minutes,
+                WrapperSlide.TopSongs,
+                WrapperSlide.TopArtists,
+                WrapperSlide.Genre,
+                WrapperSlide.Closing,
+            ),
+            buildWrapperSlides(summaryWith()),
+        )
+    }
+
+    @Test
+    fun wrapperSlides_noGenre_skipsGenreSlide() {
+        assertEquals(
+            listOf(
+                WrapperSlide.Minutes,
+                WrapperSlide.TopSongs,
+                WrapperSlide.TopArtists,
+                WrapperSlide.Closing,
+            ),
+            buildWrapperSlides(summaryWith(genres = null)),
+        )
+    }
+
+    @Test
+    fun wrapperSlides_emptyTopSongs_skipsSongsSlide() {
+        assertEquals(
+            listOf(
+                WrapperSlide.Minutes,
+                WrapperSlide.TopArtists,
+                WrapperSlide.Genre,
+                WrapperSlide.Closing,
+            ),
+            buildWrapperSlides(summaryWith(songs = emptyList())),
+        )
+    }
+
+    @Test
+    fun wrapperSlides_emptyTopArtists_skipsArtistsSlide() {
+        assertEquals(
+            listOf(
+                WrapperSlide.Minutes,
+                WrapperSlide.TopSongs,
+                WrapperSlide.Genre,
+                WrapperSlide.Closing,
+            ),
+            buildWrapperSlides(summaryWith(artists = emptyList())),
+        )
+    }
+
+    @Test
+    fun wrapperSlides_emptyLists_onlyMinutesAndClosing() {
+        assertEquals(
+            listOf(WrapperSlide.Minutes, WrapperSlide.Closing),
+            buildWrapperSlides(summaryWith(songs = emptyList(), artists = emptyList(), genres = null)),
+        )
+    }
+
+    @Test
+    fun wrapperSummary_keepsTopThreeGenres() {
+        val summary = summaryWith()
+        assertEquals(listOf("Pop", "Rock", "Jazz"), summary.topGenres.map { it.name })
+        assertEquals("Pop", summary.topGenre?.name)
+    }
+
 }

@@ -502,5 +502,67 @@ class PaletteContrastTest {
         )
     }
 
-}
+    @Test
+    fun wrapperStorySlides_areReadable() {
+        // Minutes + Closing: Petal on Deep Rose is locked above; Petal and
+        // Blossom on the dark tile
+        assertReadable(
+            BlossomColors.Petal,
+            BlossomColors.BlossomContainer,
+            "teks petal di tile story gelap",
+        )
+        assertReadable(
+            BlossomColors.Blossom,
+            BlossomColors.BlossomContainer,
+            "angka aksen di tile story gelap",
+        )
+        // Top songs: Ink on Petal, Ink and Deep Rose on the white tiles
+        assertReadable(BlossomColors.Ink, BlossomColors.Petal, "teks tinta di slide lagu")
+        assertReadable(
+            BlossomColors.Ink,
+            BlossomColors.White,
+            "teks tinta di tile slide lagu",
+        )
+        assertReadable(
+            BlossomColors.DeepRose,
+            BlossomColors.White,
+            "angka peringkat di tile slide lagu",
+        )
+        // Top artists: Petal on Night, OnNightCard and Blossom on the tile
+        assertReadable(BlossomColors.Petal, BlossomColors.Night, "teks petal di slide artis")
+        assertReadable(
+            BlossomColors.OnNightCard,
+            BlossomColors.NightCard,
+            "teks di tile slide artis",
+        )
+        assertReadable(
+            BlossomColors.Blossom,
+            BlossomColors.NightCard,
+            "angka peringkat di tile slide artis",
+        )
+        // Genre: Ink on Blush; Deep Rose on Blush is large text only (20sp bold share)
+        assertReadable(BlossomColors.Ink, BlossomColors.Blush, "teks tinta di slide genre")
+        assertLargeTextReadable(
+            BlossomColors.DeepRose,
+            BlossomColors.Blush,
+            "persen genre di slide genre",
+        )
+        // blended secondary inks, same helper as the share-card test
+        assertReadable(
+            blendOver(BlossomColors.Ink.copy(alpha = 0.65f), BlossomColors.White),
+            BlossomColors.White,
+            "teks sekunder di tile terang",
+        )
+        assertReadable(
+            blendOver(BlossomColors.Petal.copy(alpha = 0.85f), BlossomColors.DeepRose),
+            BlossomColors.DeepRose,
+            "teks sekunder di slide menit",
+        )
+        assertReadable(
+            blendOver(BlossomColors.OnNightCard.copy(alpha = 0.7f), BlossomColors.NightCard),
+            BlossomColors.NightCard,
+            "teks sekunder di tile slide artis",
+        )
+    }
 
+}
