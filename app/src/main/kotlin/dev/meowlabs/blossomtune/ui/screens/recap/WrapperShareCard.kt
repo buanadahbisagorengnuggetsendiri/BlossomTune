@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import coil3.imageLoader
 import coil3.request.ImageRequest
+import coil3.request.allowHardware
 import coil3.toBitmap
 import dev.meowlabs.blossomtune.R
 import dev.meowlabs.blossomtune.ui.player.share.song.export.OffscreenFrames
